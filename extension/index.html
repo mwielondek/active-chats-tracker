@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Active Chats</title>
+  <link rel="icon" type="image/png" href="icons/32.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="preview-banner" class="preview-banner" hidden>Local preview · sample chats only <a href="popup.html">Try the save popup ↗</a></div>
+  <main class="workspace">
+    <header class="page-header">
+      <a class="brand" href="index.html" aria-label="Active Chats home"><span class="brand-mark" id="brand-mark"></span>Active Chats</a>
+      <div class="header-actions">
+        <span class="local-label"><span class="local-dot"></span>On this device</span>
+        <details id="tools" class="tools">
+          <summary class="icon-button" aria-label="Backup and restore" title="Backup and restore"><span id="tools-icon"></span></summary>
+          <div class="tools-menu">
+            <button id="export-backup" type="button">Export backup</button>
+            <button id="import-backup" type="button">Restore backup…</button>
+          </div>
+        </details>
+      </div>
+    </header>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">A PLACE TO PICK THINGS UP</p>
+      <h1 id="page-title">Your conversations.</h1>
+      <p class="subtitle" id="subtitle">A little less open. A little more space.</p>
+    </section>
+    <div class="toolbar">
+      <div class="tabs" role="tablist" aria-label="Chat status">
+        <button type="button" id="active-tab" role="tab" aria-selected="true" aria-controls="chat-list">Active <span id="active-count" class="count">0</span></button>
+        <button type="button" id="archive-tab" role="tab" aria-selected="false" aria-controls="chat-list" tabindex="-1">Archive <span id="archive-count" class="count">0</span></button>
+      </div>
+      <button id="add-category" class="text-button" type="button">+ <span>New category</span></button>
+    </div>
+    <div id="page-message" class="message" role="alert" hidden></div>
+    <div id="chat-list" role="tabpanel" aria-labelledby="active-tab" aria-busy="true"><p class="loading">Opening your tracker…</p></div>
+    <footer class="page-footer"><span id="footer-copy">Your place is saved.</span><span><span class="stale-key"></span>Amber means saved 5+ days ago</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="category-dialog" aria-labelledby="category-dialog-title">
+    <form id="category-form">
+      <div class="dialog-heading"><h2 id="category-dialog-title">New category</h2><button class="icon-button close-dialog" type="button" aria-label="Close category editor">×</button></div>
+      <label for="category-name">Name</label>
+      <input id="category-name" name="name" maxlength="80" required autocomplete="off" placeholder="Something you’re exploring">
+      <p id="category-error" class="message error" role="alert" hidden></p>
+      <p id="category-delete-hint" class="field-hint" hidden>Move this category’s active and archived chats before deleting it.</p>
+      <div class="dialog-actions"><button id="delete-category" class="danger-text" type="button" hidden>Delete category</button><span class="spacer"></span><button class="button secondary close-dialog" type="button">Cancel</button><button class="button primary" id="save-category" type="submit">Save</button></div>
+    </form>
+  </dialog>
+  <dialog id="restore-dialog" aria-labelledby="restore-title" aria-describedby="restore-description">
+    <div class="dialog-heading"><h2 id="restore-title">Replace your tracker?</h2><button class="icon-button" id="cancel-restore-top" type="button" aria-label="Cancel restore">×</button></div>
+    <p id="restore-description" class="dialog-copy"></p>
+    <p class="field-hint">Export your current tracker first if you want to keep a copy. Restoring replaces all categories and chats.</p>
+    <p id="restore-error" class="message error" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="export-before-restore" class="text-button" type="button">Export current</button><span class="spacer"></span><button id="cancel-restore" class="button secondary" type="button">Cancel</button><button id="confirm-restore" class="button primary" type="button">Replace tracker</button></div>
+  </dialog>
+  <input id="backup-file" type="file" accept="application/json,.json" hidden>
+</body>
+</html>

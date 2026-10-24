@@ -1,0 +1,64 @@
+# Active Chats
+
+A small, local tracker for unfinished ChatGPT conversations, built for **Dia**. The save popup and tracker live in one Chromium Manifest V3 extension. No server, API key, account connection, publishing, or runtime dependencies are needed.
+
+## Install in Dia
+
+The ready-to-load extension is in **`/Users/milosz/dev/active-chats-tracker/dist`**.
+
+1. In Dia, enter **`chrome://extensions/`** in the address bar. Alternatively, open Dia’s extension manager from its Extensions menu.
+2. Enable **Developer mode**. This allows your own local extension to be loaded.
+3. Click **Load unpacked** and select the **`dist`** folder above (the folder containing `manifest.json`).
+4. Pin **Active Chats** from Dia’s extensions menu for quick access.
+5. Open an existing conversation on `chatgpt.com`, click Active Chats, then choose a category. The chat tab stays open.
+6. Click **Open tracker** in the popup. Bookmark or pin that tracker tab in Dia if you want.
+
+The Mac was locked during development, so the native Dia installation and browser-restart check still need to be completed. The source and built extension are ready; no installation was made in your browser profile.
+
+## Daily use
+
+- Save a chat by opening its extension popup and clicking a category. No messages or credentials are read or copied.
+- The tracker starts empty, with **Emotional exploration** and **Development-oriented**. Add or rename categories as needed. A category can only be deleted once both its active and archived chats have been moved elsewhere; keep at least one category.
+- Click a chat’s title to reopen it in Dia. Your normal ChatGPT account/workspace access still applies.
+- To change category, use the category selector beside the row (revealed on hover/focus on wider screens, or the small arrow on narrow screens).
+- Check a chat off to archive it **only inside this tracker**. Undo immediately, or open Archive and use the restore arrow later. Archiving never modifies ChatGPT.
+- The age label is time since the **latest save to this tracker**, not the last message in ChatGPT. At **five full days** it turns amber. Hover for the exact local save date. Labels refresh every minute while the tracker is visible.
+- Saving the same conversation again updates its title/category and resets its age. Explicitly saving an archived chat makes it active again. Opening, moving, finishing or restoring a chat does not reset its age.
+
+## Backups and local storage
+
+Open the **···** menu at the top right to **Export backup** or **Restore backup**. Restore validates the entire file, explains what it contains, and asks before replacing the tracker. You can export the current tracker from that confirmation dialog first.
+
+Data lives in `chrome.storage.local` in your Dia profile. It survives browser restarts and ordinary extension reloads/updates, but **uninstalling the extension or deleting the browser profile removes its data**. It does not sync to other devices. Export a backup before moving profiles, removing the extension, or moving its folder. Keep `dist` at this stable location.
+
+Backup JSON contains private conversation titles and links. Store it somewhere you trust. Personal backups and QA artifacts are ignored by Git.
+
+## Development
+
+Requires Node.js 22 or newer. No dependency installation is needed.
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+- `npm test` runs the model, storage, worker and Chrome-client tests using Node’s built-in test runner.
+- `npm run build` copies `extension/` into `dist/`, generates the PNG icons, and checks the minimal permission list. It does not publish anything.
+- `npm run preview` prints a loopback-only URL. This is an optional development preview, **not** the installed tracker. It uses explicitly labeled fictional chats in separate browser storage. Its save popup also uses a fictional chat. The preview adapter and sample data are excluded from `dist`.
+- After editing, rebuild and click **Reload** on Active Chats in `chrome://extensions/`. Reopen the popup and refresh the tracker page. Reload the same installation rather than removing it.
+
+Source lives in `extension/`. `model.js` owns chat/category/backup rules. `repository.js` serializes changes through the background worker, preventing competing popup/dashboard writes from overwriting one another. `client.js` is the thin Chrome API boundary. The interface uses plain DOM elements and CSS, with no framework or remote assets.
+
+## Permissions
+
+- **`activeTab`**: temporarily reads the selected tab’s title and URL when you click the extension.
+- **`storage`**: saves categories, links, dates and archive status on this device.
+
+There are no host permissions, content scripts, message scraping, external requests, analytics, cookies or account credentials. Home pages, shared links and temporary chats cannot be saved; a saved conversation must have a private conversation URL.
+
+## Verification and remaining check
+
+See [VERIFICATION.md](VERIFICATION.md) for automated and browser results. Once installed, save a real chat, reopen it from the tracker, finish/restore it, and restart Dia to confirm its real profile retains the record. This is the remaining environment-specific smoke test.
+
+Official references: [Chromium activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), [local extension storage](https://developer.chrome.com/docs/extensions/reference/api/storage), and [Dia release notes](https://www.diabrowser.com/changelog).

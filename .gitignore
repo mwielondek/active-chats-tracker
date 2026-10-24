@@ -1,0 +1,9 @@
+dist/
+outputs/
+backups/
+*.backup.json
+.DS_Store
+node_modules/
+coverage/
+.env*
+!.env.example

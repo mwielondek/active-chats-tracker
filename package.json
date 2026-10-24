@@ -1,0 +1,13 @@
+{
+  "name": "active-chats-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A quiet, local place for unfinished ChatGPT conversations.",
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Save to Active Chats</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup-page">
+  <main class="popup-shell">
+    <header class="popup-header"><span class="brand"><span class="brand-mark" id="brand-mark"></span>Active Chats</span><span class="popup-local" id="popup-local">LOCAL</span></header>
+    <p class="eyebrow popup-eyebrow">COME BACK TO THIS</p>
+    <h1 class="popup-title" id="chat-title">Opening this chat…</h1>
+    <p id="capture-hint" class="capture-hint">Choose a category to save.</p>
+    <div id="capture-categories" class="capture-categories" aria-label="Save chat to a category" aria-busy="true"></div>
+    <div id="capture-message" class="message" role="status" hidden></div>
+    <footer class="popup-footer"><button type="button" id="open-tracker" class="open-tracker">Open tracker <span aria-hidden="true">↗</span></button><span id="popup-count" class="popup-count"></span></footer>
+  </main>
+</body>
+</html>
