@@ -7,7 +7,7 @@ async function request(action) {
   } catch {
     throw new Error('Active Chats could not connect. Reload the extension in Dia, then try again.');
   }
-  if (!reply?.ok) throw new Error(reply?.error || 'Your change could not be saved. Please try again.');
+  if (!reply?.ok) throw Object.assign(new Error(reply?.error || 'Your change could not be saved. Please try again.'), { code: reply?.code });
   return reply.state;
 }
 

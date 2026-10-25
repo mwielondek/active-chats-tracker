@@ -27,6 +27,22 @@ test('concurrent popup/dashboard actions are serialized without lost records', a
   assert.equal((await repository.read()).chats.length, 20);
 });
 
+test('simultaneous duplicate saves persist only the first record and never write on a duplicate', async () => {
+  const storage = memoryStorage(), repository = createRepository(storage);
+  const results = await Promise.allSettled([
+    repository.dispatch(saveAction(1)),
+    repository.dispatch({ ...saveAction(1), title: 'Changed title', categoryId: 'development' }),
+  ]);
+  assert.equal(results[0].status, 'fulfilled');
+  assert.equal(results[1].status, 'rejected');
+  assert.equal(results[1].reason.code, 'CHAT_ALREADY_ADDED');
+  assert.deepEqual(await repository.read(), results[0].value);
+  const before = structuredClone(storage.data);
+  storage.fail = true;
+  await assert.rejects(repository.dispatch(saveAction(1)), { code: 'CHAT_ALREADY_ADDED' });
+  assert.deepEqual(storage.data, before);
+});
+
 test('storage failure never reports success or changes data; next write still works', async () => {
   const storage = memoryStorage(), repository = createRepository(storage);
   await repository.dispatch(saveAction(1));

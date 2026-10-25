@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { chatAge, cleanTitle, conversationFromURL, initialState, makeBackup, MAX_BACKUP_BYTES, mutate, parseBackup, sortedChats, validateState } from '../extension/model.js';
 
 const id = '01234567-89ab-4cde-8fab-0123456789ab';
@@ -24,16 +25,17 @@ test('normalizes titles without changing ordinary text', () => {
   assert.equal(cleanTitle(null), 'ChatGPT conversation');
 });
 
-test('saving a duplicate updates the same entry, resets age, moves category and restores archived chats', () => {
+test('duplicate active and archived chats are refused without changing any original fields', () => {
   const original = save();
-  const archived = mutate(original, { type: 'archive', id }, '2026-10-21T09:30:00.000Z');
-  const updated = mutate(archived, { type: 'save', url: `https://chatgpt.com/g/g-test/c/${id}`, title: 'New title', categoryId: 'development' }, '2026-10-24T09:30:00.000Z');
-  assert.equal(updated.chats.length, 1);
-  assert.equal(updated.chats[0].title, 'New title');
-  assert.equal(updated.chats[0].categoryId, 'development');
-  assert.equal(updated.chats[0].archivedAt, null);
-  assert.equal(updated.chats[0].savedAt, '2026-10-24T09:30:00.000Z');
-  assert.equal(original.chats[0].title, 'A thought to return to');
+  for (const state of [original, mutate(original, { type: 'archive', id }, '2026-10-21T09:30:00.000Z')]) {
+    const before = structuredClone(state);
+    assert.throws(() => mutate(state, { type: 'save', url: `https://chatgpt.com/g/g-test/c/${id}`, title: 'New title', categoryId: 'development' }, '2026-10-24T09:30:00.000Z'), error => {
+      assert.equal(error.code, 'CHAT_ALREADY_ADDED');
+      assert.equal(error.message, `This chat has already been added.${state.chats[0].archivedAt ? " It's in Archived." : ''}`);
+      return true;
+    });
+    assert.deepEqual(state, before);
+  }
 });
 
 test('archive, restore and moving keep original save date and URL intact', () => {
@@ -50,7 +52,7 @@ test('archive, restore and moving keep original save date and URL intact', () =>
 
 test('category management refuses duplicates, missing categories, deletion with archived chats, and final category deletion', () => {
   let state = save();
-  assert.throws(() => mutate(state, { type: 'save', url, categoryId: 'missing' }), /no longer exists/);
+  assert.throws(() => mutate(initialState(), { type: 'save', url, categoryId: 'missing' }), /no longer exists/);
   assert.throws(() => mutate(state, { type: 'renameCategory', id: 'development', name: 'emotional exploration' }), /unique/);
   assert.throws(() => mutate(state, { type: 'addCategory', id: 'new', name: ' ' }), /Category name/);
   state = mutate(state, { type: 'archive', id });
@@ -105,12 +107,34 @@ test('sorts active chats by latest save and archived chats by completion', () =>
   assert.equal(sortedChats(state.chats, true)[0].id, id);
 });
 
-test('age labels change at full days and become amber at five days; future dates clamp to today', () => {
-  const start = Date.parse(savedAt), day = 86400000;
-  assert.deepEqual(chatAge(savedAt, start), { days: 0, label: 'Today', description: 'Saved today', stale: false });
-  assert.equal(chatAge(savedAt, start + day).label, '1d');
-  assert.equal(chatAge(savedAt, start + 5 * day - 1).stale, false);
-  assert.equal(chatAge(savedAt, start + 5 * day).stale, true);
-  assert.equal(chatAge(savedAt, start + 12 * day).label, '12d');
-  assert.equal(chatAge(savedAt, start - day).label, 'Today');
+test('age labels use local calendar days, become amber at five days and clamp future dates', () => {
+  const added = new Date(2026, 9, 20, 23, 59).toISOString();
+  assert.deepEqual(chatAge(added, new Date(2026, 9, 20, 23, 59).getTime()), { days: 0, label: 'Today', description: 'Added today', stale: false });
+  assert.equal(chatAge(added, new Date(2026, 9, 21, 0, 1).getTime()).label, 'Yesterday');
+  assert.equal(chatAge(added, new Date(2026, 9, 22, 0, 0).getTime()).label, '2d');
+  assert.equal(chatAge(added, new Date(2026, 9, 23, 0, 0).getTime()).label, '3d');
+  assert.equal(chatAge(added, new Date(2026, 9, 24, 23, 59).getTime()).stale, false);
+  assert.equal(chatAge(added, new Date(2026, 9, 25, 0, 0).getTime()).stale, true);
+  assert.equal(chatAge(added, new Date(2026, 9, 19, 12, 0).getTime()).label, 'Today');
 });
+
+for (const timezone of ['Europe/Madrid', 'America/New_York']) {
+  test(`calendar days survive spring/fall daylight-saving changes in ${timezone}`, () => {
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import assert from 'node:assert/strict';
+      import { chatAge } from ${JSON.stringify(new URL('../extension/model.js', import.meta.url).href)};
+      const local = (month, day, hour = 0) => new Date(2026, month - 1, day, hour);
+      const transitions = ${JSON.stringify(timezone === 'Europe/Madrid' ? [[3, 29], [10, 25]] : [[3, 8], [11, 1]])};
+      for (const [month, day] of transitions) {
+        const added = local(month, day).toISOString();
+        assert.equal(chatAge(added, local(month, day + 1).getTime()).label, 'Yesterday');
+        assert.equal(chatAge(added, local(month, day + 2).getTime()).label, '2d');
+        assert.equal(chatAge(local(month, day - 4, 23).toISOString(), local(month, day + 1).getTime()).stale, true);
+      }
+      // Local midnight can differ from UTC midnight in either direction.
+      const late = new Date(2026, 9, 24, 23, 59).toISOString();
+      assert.equal(chatAge(late, new Date(2026, 9, 25, 0, 1).getTime()).label, 'Yesterday');
+    `], { env: { ...process.env, TZ: timezone }, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  });
+}

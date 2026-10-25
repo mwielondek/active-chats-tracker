@@ -1,6 +1,11 @@
 export const STORAGE_KEY = 'activeChatsTracker';
 export const BACKUP_FORMAT = 'active-chats-tracker';
 export const MAX_BACKUP_BYTES = 16 * 1024 * 1024;
+export const DUPLICATE_CHAT = 'CHAT_ALREADY_ADDED';
+
+export function duplicateChatMessage(chat) {
+  return `This chat has already been added.${chat.archivedAt ? " It's in Archived." : ''}`;
+}
 
 export function initialState() {
   return {
@@ -98,15 +103,14 @@ export function mutate(state, action, now = new Date().toISOString()) {
   };
   switch (action.type) {
     case 'save': {
-      category(action.categoryId);
       const parsed = conversationFromURL(action.url);
-      let item = next.chats.find(item => item.id === parsed.id);
-      if (!item) {
-        insist(next.chats.length < 10000, 'This tracker has reached its 10,000 chat limit.');
-        item = { id: parsed.id };
-        next.chats.push(item);
+      const existing = next.chats.find(item => item.id === parsed.id);
+      if (existing) {
+        throw Object.assign(new Error(duplicateChatMessage(existing)), { code: DUPLICATE_CHAT });
       }
-      Object.assign(item, parsed, { title: cleanTitle(action.title), categoryId: action.categoryId, savedAt: now, archivedAt: null });
+      category(action.categoryId);
+      insist(next.chats.length < 10000, 'This tracker has reached its 10,000 chat limit.');
+      next.chats.push({ ...parsed, title: cleanTitle(action.title), categoryId: action.categoryId, savedAt: now, archivedAt: null });
       break;
     }
     case 'archive': chat(action.id).archivedAt = now; break;
@@ -148,11 +152,16 @@ export function sortedChats(chats, archived = false) {
 }
 
 export function chatAge(savedAt, now = Date.now()) {
-  const days = Math.max(0, Math.floor((now - Date.parse(savedAt)) / 86400000));
+  // Compare local calendar dates on a UTC scale, so 23/25-hour DST days count once.
+  const calendarDay = value => {
+    const date = new Date(value);
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+  };
+  const days = Math.max(0, calendarDay(now) - calendarDay(savedAt));
   return {
     days,
-    label: days === 0 ? 'Today' : `${days}d`,
-    description: days === 0 ? 'Saved today' : `Saved ${days} ${days === 1 ? 'day' : 'days'} ago`,
+    label: days === 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days}d`,
+    description: days === 0 ? 'Added today' : days === 1 ? 'Added yesterday' : `Added ${days} days ago`,
     stale: days >= 5,
   };
 }

@@ -22,8 +22,8 @@ The Mac was locked during development, so the native Dia installation and browse
 - Click a chat’s title to reopen it in Dia. Your normal ChatGPT account/workspace access still applies.
 - To change category, use the category selector beside the row (revealed on hover/focus on wider screens, or the small arrow on narrow screens).
 - Check a chat off to archive it **only inside this tracker**. Undo immediately, or open Archive and use the restore arrow later. Archiving never modifies ChatGPT.
-- The age label is time since the **latest save to this tracker**, not the last message in ChatGPT. At **five full days** it turns amber. Hover for the exact local save date. Labels refresh every minute while the tracker is visible.
-- Saving the same conversation again updates its title/category and resets its age. Explicitly saving an archived chat makes it active again. Opening, moving, finishing or restoring a chat does not reset its age.
+- Age labels use the local calendar date when a chat was **first added to this tracker**: Today, Yesterday, 2d, 3d, and so on. At **five calendar days** the label turns amber. Hover for the exact local date. Labels refresh every minute while the tracker is visible.
+- A conversation can only be added once. Opening its popup again shows “This chat has already been added.” and indicates if it is in Archived. Move or restore it from the tracker; repeat saves never change its original entry or date. Existing stored dates are preserved; dates overwritten by older versions cannot be recovered.
 
 ## Backups and local storage
 

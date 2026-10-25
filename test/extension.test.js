@@ -70,6 +70,19 @@ test('background reports validation and write failures as errors, and remains us
   assert.equal(reply.state.categories.length, 3);
 });
 
+test('background preserves duplicate error codes and archived indication without modifying storage', async () => {
+  const harness = await workerHarness();
+  const action = { type: 'save', title: 'Original', url: 'https://chatgpt.com/c/11111111-2222-4333-8444-555555555555', categoryId: 'emotional' };
+  const first = await harness.request(action);
+  await harness.request({ type: 'archive', id: first.state.chats[0].id });
+  const before = structuredClone(harness.data);
+  const reply = await harness.request({ ...action, title: 'Changed', categoryId: 'development' });
+  assert.equal(reply.ok, false);
+  assert.equal(reply.code, 'CHAT_ALREADY_ADDED');
+  assert.equal(reply.error, "This chat has already been added. It's in Archived.");
+  assert.deepEqual(harness.data, before);
+});
+
 test('production client sends actions, propagates errors and reads only current-tab metadata', async () => {
   let reply = { ok: true, state: initialState() }, sent, query, created, listener;
   globalThis.chrome = {
@@ -97,6 +110,8 @@ test('production client sends actions, propagates errors and reads only current-
   unsubscribe();
   reply = { ok: false, error: 'Storage quota exceeded' };
   await assert.rejects(client.dispatch(action), /quota/);
+  reply = { ok: false, code: 'CHAT_ALREADY_ADDED', error: 'This chat has already been added.' };
+  await assert.rejects(client.dispatch(action), { code: 'CHAT_ALREADY_ADDED', message: reply.error });
   chrome.runtime.sendMessage = async () => { throw new Error('Disconnected'); };
   await assert.rejects(client.read(), /Reload the extension in Dia/);
 });
