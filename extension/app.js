@@ -61,6 +61,12 @@ function row(chat) {
       onClick: async () => { if (await dispatch({ type: 'restore', id: chat.id })) showToast('Chat restored.'); } }, icon('restore'))
     : el('input', { type: 'checkbox', className: 'complete-chat', disabled: busy, 'aria-label': `Finish ${chat.title}`, 'data-focus-key': `complete-${chat.id}`,
       onChange: async () => { if (await dispatch({ type: 'archive', id: chat.id })) showToast('Chat archived.', { type: 'restore', id: chat.id }); } });
+  const star = archived ? null : el('button', {
+    className: 'icon-button star-button', type: 'button', disabled: busy,
+    title: chat.starred ? 'Unstar chat' : 'Star chat', 'aria-label': `${chat.starred ? 'Unstar' : 'Star'} ${chat.title}`,
+    'aria-pressed': String(chat.starred), 'data-focus-key': `star-${chat.id}`,
+    onClick: () => dispatch({ type: 'setStarred', id: chat.id, starred: !chat.starred }),
+  }, icon('star'));
   const categorySelect = el('select', { className: 'category-select', disabled: busy, 'aria-label': `Category for ${chat.title}`, title: 'Move to category', 'data-focus-key': `category-${chat.id}`,
     onChange: event => dispatch({ type: 'move', id: chat.id, categoryId: event.target.value }) },
   ...state.categories.map(category => el('option', { value: category.id, selected: category.id === chat.categoryId }, category.name)));
@@ -69,7 +75,7 @@ function row(chat) {
   const time = el('time', { className: `chat-age${age.stale && !archived ? ' stale' : ''}`, dateTime: chat.savedAt,
     title: `${age.description} · ${savedDate}`, 'aria-label': `${age.description}, ${savedDate}` },
     ...(age.stale && !archived ? [el('span', { className: 'age-dot', 'aria-hidden': 'true' })] : []), age.label);
-  return el('li', { className: 'chat-row' }, completion, link, el('div', { className: 'row-meta' }, categorySelect, time));
+  return el('li', { className: 'chat-row' }, completion, star, link, el('div', { className: 'row-meta' }, categorySelect, time));
 }
 
 function render() {

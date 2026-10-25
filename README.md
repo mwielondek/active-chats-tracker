@@ -22,6 +22,7 @@ The Mac was locked during development, so the native Dia installation and browse
 - Click a chat’s title to reopen it in Dia. Your normal ChatGPT account/workspace access still applies.
 - To change category, use the category selector beside the row (revealed on hover/focus on wider screens, or the small arrow on narrow screens).
 - Check a chat off to archive it **only inside this tracker**. Undo immediately, or open Archive and use the restore arrow later. Archiving never modifies ChatGPT.
+- Star an Active chat using the star beside its checkbox. Empty stars appear on hover or keyboard focus (always on touch devices); filled stars stay visible. Starred chats come first within their category, with oldest-added chats first in each group. Archive keeps recently finished chats first, and restoring a chat retains its star.
 - Age labels use the local calendar date when a chat was **first added to this tracker**: Today, Yesterday, 2d, 3d, and so on. At **five calendar days** the label turns amber. Hover for the exact local date. Labels refresh every minute while the tracker is visible.
 - A conversation can only be added once. Opening its popup again shows “This chat has already been added.” and indicates if it is in Archived. Move or restore it from the tracker; repeat saves never change its original entry or date. Existing stored dates are preserved; dates overwritten by older versions cannot be recovered.
 

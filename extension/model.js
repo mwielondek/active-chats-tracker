@@ -77,11 +77,13 @@ export function validateState(value) {
     insist(chat.id === parsed.id && !chatIds.has(chat.id), 'Chats must have unique, matching conversation IDs.');
     insist(categoryIds.has(chat.categoryId), 'A chat refers to a missing category.');
     insist(validTime(chat.savedAt) && (chat.archivedAt === null || validTime(chat.archivedAt)), 'A chat has an invalid date.');
+    insist(chat.starred === undefined || typeof chat.starred === 'boolean', 'A chat has an invalid star status.');
     chatIds.add(chat.id);
     return {
       id: chat.id, title: text(chat.title, 500, 'Chat title'), url: parsed.url,
       categoryId: chat.categoryId, savedAt: new Date(chat.savedAt).toISOString(),
       archivedAt: chat.archivedAt === null ? null : new Date(chat.archivedAt).toISOString(),
+      starred: chat.starred ?? false,
     };
   });
   // Pick known fields only; imported HTML, scripts, or extra metadata never enter storage.
@@ -116,6 +118,10 @@ export function mutate(state, action, now = new Date().toISOString()) {
     case 'archive': chat(action.id).archivedAt = now; break;
     case 'restore': chat(action.id).archivedAt = null; break;
     case 'move': category(action.categoryId); chat(action.id).categoryId = action.categoryId; break;
+    case 'setStarred':
+      insist(typeof action.starred === 'boolean', 'Choose a valid star status.');
+      chat(action.id).starred = action.starred;
+      break;
     case 'addCategory':
       insist(next.categories.length < 100, 'You can have up to 100 categories.');
       next.categories.push({ id: text(action.id, 100, 'Category ID'), name: text(action.name, 80, 'Category name') });
@@ -148,7 +154,9 @@ export function parseBackup(raw) {
 
 export function sortedChats(chats, archived = false) {
   return chats.filter(chat => Boolean(chat.archivedAt) === archived)
-    .sort((a, b) => (archived ? b.archivedAt.localeCompare(a.archivedAt) : b.savedAt.localeCompare(a.savedAt)) || a.id.localeCompare(b.id));
+    .sort((a, b) => (archived
+      ? b.archivedAt.localeCompare(a.archivedAt)
+      : Number(Boolean(b.starred)) - Number(Boolean(a.starred)) || a.savedAt.localeCompare(b.savedAt)) || a.id.localeCompare(b.id));
 }
 
 export function chatAge(savedAt, now = Date.now()) {

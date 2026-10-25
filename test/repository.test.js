@@ -78,3 +78,17 @@ test('corrupt persisted data is not silently replaced', async () => {
   await repository.dispatch({ type: 'replace', state: initialState() });
   assert.deepEqual(await repository.read(), initialState());
 });
+
+test('a fresh worker retains stars and concurrent category changes', async () => {
+  const storage = memoryStorage(), repository = createRepository(storage);
+  await repository.dispatch(saveAction(1));
+  const chat = (await repository.read()).chats[0];
+  await Promise.all([
+    repository.dispatch({ type: 'setStarred', id: chat.id, starred: true }),
+    repository.dispatch({ type: 'move', id: chat.id, categoryId: 'development' }),
+  ]);
+  const restored = (await createRepository(storage).read()).chats[0];
+  assert.equal(restored.starred, true);
+  assert.equal(restored.categoryId, 'development');
+  assert.equal(restored.savedAt, chat.savedAt);
+});

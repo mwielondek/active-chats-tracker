@@ -98,10 +98,10 @@ test('validation strips extra imported fields but treats title markup as plain t
   assert.equal(validated.chats[0].title, '<img src=x onerror=alert(1)>');
 });
 
-test('sorts active chats by latest save and archived chats by completion', () => {
+test('sorts active chats oldest first and archived chats by most recent completion', () => {
   let state = save();
   state = mutate(state, { type: 'save', url: 'https://chatgpt.com/c/11111111-2222-4333-8444-555555555555', title: 'Newer', categoryId: 'emotional' }, '2026-10-24T09:30:00.000Z');
-  assert.equal(sortedChats(state.chats)[0].title, 'Newer');
+  assert.equal(sortedChats(state.chats)[0].id, id);
   state = mutate(state, { type: 'archive', id: state.chats[1].id }, '2026-10-24T10:00:00.000Z');
   state = mutate(state, { type: 'archive', id }, '2026-10-24T11:00:00.000Z');
   assert.equal(sortedChats(state.chats, true)[0].id, id);
@@ -138,3 +138,46 @@ for (const timezone of ['Europe/Madrid', 'America/New_York']) {
     assert.equal(result.status, 0, result.stderr);
   });
 }
+
+test('stars sort first, dates sort oldest first within each group, and IDs break ties', () => {
+  const base = save().chats[0];
+  const chats = [
+    { ...base, id: 'b', savedAt: '2026-10-22T09:00:00.000Z', starred: true },
+    { ...base, id: 'd', savedAt: '2026-10-20T09:00:00.000Z', starred: false },
+    { ...base, id: 'a', savedAt: '2026-10-22T09:00:00.000Z', starred: true },
+    { ...base, id: 'c', savedAt: '2026-10-21T09:00:00.000Z', starred: true },
+    { ...base, id: 'e', savedAt: '2026-10-23T09:00:00.000Z', starred: false },
+  ];
+  assert.deepEqual(sortedChats(chats).map(chat => chat.id), ['c', 'a', 'b', 'd', 'e']);
+  assert.equal(chats[0].id, 'b', 'sorting does not mutate the source');
+});
+
+test('starring persists across move, archive, restore and backup without changing the added date', () => {
+  let state = save();
+  assert.equal(state.chats[0].starred, false);
+  state = mutate(state, { type: 'setStarred', id, starred: true });
+  state = mutate(state, { type: 'move', id, categoryId: 'development' });
+  state = mutate(state, { type: 'archive', id });
+  state = parseBackup(JSON.stringify(makeBackup(state)));
+  assert.equal(state.chats[0].starred, true);
+  state = mutate(state, { type: 'restore', id });
+  assert.equal(state.chats[0].starred, true);
+  assert.equal(state.chats[0].savedAt, savedAt);
+  const before = structuredClone(state);
+  assert.throws(() => save(state), { code: 'CHAT_ALREADY_ADDED' });
+  assert.deepEqual(state, before);
+  state = mutate(state, { type: 'setStarred', id, starred: false });
+  assert.equal(state.chats[0].starred, false);
+  assert.throws(() => mutate(state, { type: 'setStarred', id, starred: 'true' }), /star status/);
+  assert.throws(() => mutate(state, { type: 'setStarred', id: 'missing', starred: true }), /no longer exists/);
+});
+
+test('old storage and backups default missing stars to false; malformed star values are refused', () => {
+  const legacy = save();
+  delete legacy.chats[0].starred;
+  assert.equal(validateState(legacy).chats[0].starred, false);
+  assert.equal(parseBackup(JSON.stringify({ format: 'active-chats-tracker', state: legacy })).chats[0].starred, false);
+  for (const starred of [null, 1, 'false', {}]) {
+    assert.throws(() => validateState({ ...legacy, chats: [{ ...legacy.chats[0], starred }] }), /star status/);
+  }
+});
