@@ -13,7 +13,7 @@ The ready-to-load extension is in **`/Users/milosz/dev/active-chats-tracker/dist
 5. Open an existing conversation on `chatgpt.com`, click Active Chats, then choose a category. The chat tab stays open.
 6. Click **Open tracker** in the popup. Bookmark or pin that tracker tab in Dia if you want.
 
-The Mac was locked during development, so the native Dia installation and browser-restart check still need to be completed. The source and built extension are ready; no installation was made in your browser profile.
+On 2026-10-25, the existing Dia installation was confirmed to load this `dist` folder, reloaded, and opened successfully with all 22 existing active chats present. Full browser-restart persistence remains a separate smoke test.
 
 ## Daily use
 
@@ -23,6 +23,7 @@ The Mac was locked during development, so the native Dia installation and browse
 - To change category, use the category selector beside the row (revealed on hover/focus on wider screens, or the small arrow on narrow screens).
 - Check a chat off to archive it **only inside this tracker**. Undo immediately, or open Archive and use the restore arrow later. Archiving never modifies ChatGPT.
 - Star an Active chat using the star beside its checkbox. Empty stars appear on hover or keyboard focus (always on touch devices); filled stars stay visible. Starred chats come first within their category, with oldest-added chats first in each group. Archive keeps recently finished chats first, and restoring a chat retains its star.
+- Each category shows up to five chats. Use **Show more…** to reveal the rest and **Show less** to return to five; the category count always includes all its chats. Click a category heading or its chevron to collapse/expand it. Active and Archive keep separate layout choices while the page stays open; reloading starts with all categories open and five chats each.
 - Age labels use the local calendar date when a chat was **first added to this tracker**: Today, Yesterday, 2d, 3d, and so on. At **five calendar days** the label turns amber. Hover for the exact local date. Labels refresh every minute while the tracker is visible.
 - A conversation can only be added once. Opening its popup again shows “This chat has already been added.” and indicates if it is in Archived. Move or restore it from the tracker; repeat saves never change its original entry or date. Existing stored dates are preserved; dates overwritten by older versions cannot be recovered.
 
@@ -60,6 +61,6 @@ There are no host permissions, content scripts, message scraping, external reque
 
 ## Verification and remaining check
 
-See [VERIFICATION.md](VERIFICATION.md) for automated and browser results. Once installed, save a real chat, reopen it from the tracker, finish/restore it, and restart Dia to confirm its real profile retains the record. This is the remaining environment-specific smoke test.
+See [VERIFICATION.md](VERIFICATION.md) for automated and browser results. The updated tracker has been opened in the real Dia profile; feature interactions were tested in the isolated preview. The Mac locked before the remaining native interaction checks. When convenient, try starring and the category controls in Dia, then restart Dia to confirm that its real profile retains the records and stars.
 
 Official references: [Chromium activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), [local extension storage](https://developer.chrome.com/docs/extensions/reference/api/storage), and [Dia release notes](https://www.diabrowser.com/changelog).

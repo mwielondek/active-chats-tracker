@@ -3,7 +3,10 @@ import { chatAge, makeBackup, MAX_BACKUP_BYTES, parseBackup, sortedChats } from 
 import { downloadJSON, el, icon, setMessage } from './ui.js';
 
 const $ = id => document.getElementById(id);
-let client, state, archived = false, busy = false, editingId = null, pendingBackup = null, readVersion = 0, pendingFocus = null;
+let client, state, archived = false, busy = false, editingId = null, pendingBackup = null, readVersion = 0, pendingFocus = null, pendingCategory = null;
+const VISIBLE_CHAT_LIMIT = 5;
+// Presentation choices live only in this page, separately for Active and Archive.
+const categoryViews = { active: new Map(), archived: new Map() };
 $('brand-mark').append(icon('mark'));
 $('tools-icon').append(icon('more'));
 if (!isExtension) $('preview-banner').hidden = false;
@@ -35,6 +38,7 @@ async function refresh() {
 async function dispatch(action, errorTarget = $('page-message')) {
   if (busy) return false;
   pendingFocus = document.activeElement?.dataset.focusKey || null;
+  pendingCategory = document.activeElement?.closest('.category-section')?.dataset.categoryId || null;
   busy = true;
   setMessage(errorTarget, '');
   render();
@@ -48,6 +52,7 @@ async function dispatch(action, errorTarget = $('page-message')) {
     busy = false;
     render();
     pendingFocus = null;
+    pendingCategory = null;
     // Also picks up another popup's changes that arrived during this write.
     await refresh();
   }
@@ -78,9 +83,38 @@ function row(chat) {
   return el('li', { className: 'chat-row' }, completion, star, link, el('div', { className: 'row-meta' }, categorySelect, time));
 }
 
+function categorySection(category, items, index) {
+  const views = categoryViews[archived ? 'archived' : 'active'];
+  if (!views.has(category.id)) views.set(category.id, { collapsed: false, expanded: false });
+  const view = views.get(category.id);
+  const contentId = `category-content-${category.id}`;
+  const rowsId = `category-rows-${category.id}`;
+  const toggle = el('button', {
+    className: 'category-toggle', type: 'button', 'aria-expanded': String(!view.collapsed), 'aria-controls': contentId,
+    'data-focus-key': `heading-${category.id}`,
+    onClick: () => { view.collapsed = !view.collapsed; render(); },
+  }, icon('chevron', 'category-chevron'), el('span', { className: `category-dot tone-${index % 4}`, 'aria-hidden': 'true' }),
+  el('span', { className: 'category-name' }, category.name), el('span', { className: 'category-count' }, String(items.length)));
+  const editButton = el('button', {
+    className: 'icon-button category-edit', type: 'button', title: `Edit ${category.name}`, 'aria-label': `Edit ${category.name}`, disabled: busy,
+    'data-focus-key': `edit-${category.id}`, onClick: () => openCategory(category.id),
+  }, icon('pencil'));
+  const content = el('div', { id: contentId, hidden: view.collapsed },
+    items.length ? el('ul', { className: 'chat-rows', id: rowsId }, ...(view.expanded ? items : items.slice(0, VISIBLE_CHAT_LIMIT)).map(row))
+      : el('p', { className: 'category-empty' }, 'A little space for a conversation.'));
+  if (items.length > VISIBLE_CHAT_LIMIT) content.append(el('button', {
+    className: 'show-more', type: 'button', 'aria-expanded': String(view.expanded), 'aria-controls': rowsId,
+    'aria-label': `${view.expanded ? 'Show less' : 'Show more'} in ${category.name}`, 'data-focus-key': `more-${category.id}`,
+    onClick: () => { view.expanded = !view.expanded; render(); },
+  }, view.expanded ? 'Show less' : 'Show more…'));
+  return el('section', { className: 'category-section', 'aria-labelledby': `heading-${category.id}`, 'data-category-id': category.id },
+    el('div', { className: 'category-heading' }, el('h2', { id: `heading-${category.id}` }, toggle), editButton), content);
+}
+
 function render() {
   if (!state) return;
   const previousFocus = document.activeElement?.dataset.focusKey || pendingFocus;
+  const previousCategory = document.activeElement?.closest('.category-section')?.dataset.categoryId || pendingCategory;
   const activeCount = state.chats.filter(chat => !chat.archivedAt).length;
   const archiveCount = state.chats.length - activeCount;
   $('active-count').textContent = activeCount;
@@ -105,19 +139,18 @@ function render() {
     for (const [index, category] of state.categories.entries()) {
       const items = chats.filter(chat => chat.categoryId === category.id);
       if (archived && !items.length) continue;
-      const editButton = el('button', { className: 'icon-button category-edit', type: 'button', title: `Edit ${category.name}`, 'aria-label': `Edit ${category.name}`, disabled: busy,
-        'data-focus-key': `edit-${category.id}`, onClick: () => openCategory(category.id) }, icon('pencil'));
-      sections.push(el('section', { className: 'category-section', 'aria-labelledby': `heading-${category.id}` },
-        el('div', { className: 'category-heading' }, el('span', { className: `category-dot tone-${index % 4}`, 'aria-hidden': 'true' }),
-          el('h2', { id: `heading-${category.id}` }, category.name), el('span', { className: 'category-count' }, String(items.length)), editButton),
-        items.length ? el('ul', { className: 'chat-rows' }, ...items.map(row)) : el('p', { className: 'category-empty' }, 'A little space for a conversation.')));
+      sections.push(categorySection(category, items, index));
     }
   }
   $('chat-list').replaceChildren(...sections);
   if (previousFocus) {
-    const target = [...document.querySelectorAll('[data-focus-key]')].find(node => node.dataset.focusKey === previousFocus);
+    const focusable = [...document.querySelectorAll('[data-focus-key]')].filter(node => !node.closest('[hidden]'));
+    const target = focusable.find(node => node.dataset.focusKey === previousFocus);
     if (target && !target.disabled) target.focus({ preventScroll: true });
-    else if (!busy) $(archived ? 'archive-tab' : 'active-tab').focus({ preventScroll: true });
+    else if (!busy) {
+      const heading = focusable.find(node => node.dataset.focusKey === `heading-${previousCategory}`);
+      (heading || $(archived ? 'archive-tab' : 'active-tab')).focus({ preventScroll: true });
+    }
   }
 }
 

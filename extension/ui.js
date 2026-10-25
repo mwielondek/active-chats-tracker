@@ -25,6 +25,7 @@ export function icon(name, className = '') {
     download: 'M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5',
     upload: 'M12 16V4 m-5 5 5-5 5 5 M4 16v5h16v-5',
     star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z',
+    chevron: 'm9 5 7 7-7 7',
   };
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   for (const [key, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.65', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: `icon ${className}` })) svg.setAttribute(key, value);

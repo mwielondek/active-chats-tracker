@@ -73,7 +73,11 @@ h1 { margin: 0; font-size: clamp(29px, 4.6vw, 39px); line-height: 1.16; font-wei
 .tone-1 { background: #8f9eae; }
 .tone-2 { background: #b3a18c; }
 .tone-3 { background: #a79bb5; }
-.category-heading h2 { font-size: 12px; line-height: 1.4; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.category-heading h2 { flex: 1; min-width: 0; font-size: 12px; line-height: 1.4; font-weight: 600; margin: 0; }
+.category-toggle { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 32px; padding: 4px 0; border-radius: 3px; text-align: left; font-weight: inherit; }
+.category-name { overflow-wrap: anywhere; min-width: 0; }
+.category-chevron { width: 12px; height: 12px; color: var(--muted); transition: transform .12s; }
+.category-toggle[aria-expanded="true"] .category-chevron { transform: rotate(90deg); }
 .category-count { font-size: 10px; color: var(--quiet); }
 .category-edit { margin-left: auto; opacity: .55; }
 .category-section:hover .category-edit, .category-edit:focus-visible { opacity: 1; }
@@ -106,6 +110,8 @@ option { background: var(--surface); color: var(--text); }
 .restore-button { width: 20px; height: 26px; }
 .restore-button .icon { width: 15px; height: 15px; }
 .category-empty { margin: 0; padding: 20px 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--quiet); font-size: 12px; }
+.show-more { padding: 11px 8px; border-radius: 4px; color: var(--muted); font-size: 11px; }
+.show-more:hover { color: var(--text); background: var(--hover); }
 .page-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 46px; font-size: 10px; color: var(--muted); }
 .empty-state { text-align: center; padding: 56px 20px 80px; color: var(--muted); }
 .empty-state > .icon { width: 26px; height: 26px; margin-bottom: 13px; color: var(--quiet); }

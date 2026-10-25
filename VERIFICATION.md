@@ -1,39 +1,43 @@
 # Verification
 
-Date: 2026-10-24. Target: Dia on macOS, Chromium Manifest V3. Built locally with the Sites workflow; nothing registered or published.
+Date: 2026-10-25. Target: Dia on macOS, Chromium Manifest V3. Built locally; nothing published.
 
 ## Automated
 
-`npm test`: **20 passed, 0 failed**.
+`npm test`: **28 passed, 0 failed**.
 
-- Private personal, project, custom-GPT and legacy conversation URLs; parameter removal; refusal of untrusted or incomplete links.
-- Duplicate saves, latest-save age reset, archive/restore, moving categories, unique category names, and safe category deletion rules.
-- Five-day amber boundary, same-day labels and future-date clamping.
-- Backup round trip, invalid and oversized input, unsupported schemas, duplicate IDs, dangling category references, and extra-field removal.
-- Concurrent writes without lost records, failed writes without false success, queue recovery, worker restart with persisted data, and explicit backup recovery from corrupt storage.
-- Production background module and client integration with mocked Chrome APIs: caller checks, asynchronous responses, current-tab-only queries, storage change filtering and error propagation.
-- Manifest limited to `activeTab` and `storage`, with no host permissions or content scripts.
+- Private personal, project, custom-GPT and legacy URLs; untrusted and incomplete links refused.
+- Active and archived duplicates refused with an identifiable error, leaving original fields and persisted data unchanged. Simultaneous saves retain only the first entry; duplicates do not attempt a storage write.
+- Calendar-based Today, Yesterday, 2d and 3d labels; five-calendar-day amber boundary and future-date clamping. Separate processes verify spring/fall daylight-saving changes and local midnight in Europe/Madrid and America/New_York.
+- Starred-first, oldest-added-first Active ordering with deterministic ID tie-breaking. Archive retains recently-finished-first ordering.
+- Star/unstar validation, persistence through moves, archive/restore, backup and worker restart. Old records/backups default missing stars to false; invalid star values are refused.
+- Existing category, archive/restore, URL, backup-validation and storage-failure recovery tests pass.
+- Worker/client integration verifies duplicate error-code delivery, caller checks, current-tab-only metadata access, subscription filtering and error propagation.
+- Manifest remains limited to `activeTab` and `storage`, with no host permissions or content scripts.
 
-`npm run build`: **passed**. Preview adapter and fictional samples are excluded from the installed package.
+`npm run build`: **passed**. Preview code/sample data are excluded from `dist`. JavaScript syntax checks and `git diff --check` also passed.
 
-## Browser QA
+## Browser QA: isolated local preview
 
-Performed through the in-app browser against the local preview, using clearly labeled sample data:
+Verified using browser assertions and visual inspection with clearly fictional records:
 
-- Archive → active/archive counts update; Undo restores the row.
-- Archive view → Restore returns the chat to Active.
-- Add category, move chat between groups, refuse a duplicate category name visibly, delete an empty category.
-- Reload retains the sample tracker’s state.
-- Save popup → choose category → success message and live update in the open dashboard.
-- Repeat save into a different category updates the same record without duplication.
-- Simulated preview storage failure shows an explicit “Not saved” error without a success message; a reload removes the temporary test override.
-- Export backup → alter tracker → import → Cancel leaves data unchanged → confirmed replacement restores it.
-- Invalid backup files are refused before replacement and leave counts unchanged.
-- Keyboard arrow navigation switches Active/Archive; Space finishes a chat and returns focus to the Active tab. Dialogs use native modal focus behavior.
-- Light and dark appearance inspected visually; 390px narrow viewport has no horizontal overflow. Amber age badges show the save date on hover and expose it to accessibility tools.
+- Star moves a chat ahead of older unstarred chats; stars persist after reload and archive/restore. Archive has no star controls.
+- Empty stars are hidden off-hover on desktop, appear on row hover and keyboard focus, and show on a touch viewport. Filled stars stay visible.
+- Nine active chats in a category initially render five, including when more than five chats are starred. Show more reveals all nine; Show less returns to five. The header count stays nine.
+- Archive independently limits seven chats to five and expands to seven, retaining recently-finished-first order.
+- Enter collapses/expands category headings. Editing a collapsed category does not expand it. Active and Archive keep separate collapse/expansion choices.
+- Changes survive rerenders after starring and saves from another popup; a page reload resets categories to open with five visible chats.
+- Focus stays on a reordered star button when its row remains visible. If unstarring pushes a row below the first five, focus moves to that category's heading.
+- A chat added yesterday at 23:59 displays Yesterday despite being less than 24 hours old.
+- New popup save succeeds and updates the open tracker. Reopening an existing chat's popup shows the duplicate message with no category save buttons; Open tracker remains available.
+- Archived duplicates show: “This chat has already been added. It's in Archived.” A stale popup encountering a concurrent archived duplicate shows this neutral message, hides save choices and does not show false success.
+- Desktop light appearance and 390px dark touch appearance inspected visually. The narrow page has no horizontal overflow and all star controls remain visible on touch.
+- No page console errors were recorded. Temporary fixture data and emulation overrides were restored after QA.
 
-Screenshots and test-only backup files are in ignored `outputs/`.
+Screenshots are in ignored `outputs/`: `list-controls-desktop.png`, `list-controls-dark-mobile.png`, and `duplicate-archived-popup.png`.
 
-## Limits
+## Installed Dia verification and limits
 
-The native Mac was locked when Dia inspection was attempted. The extension was **not installed in the user’s profile**, and real ChatGPT capture, actual chat reopening and persistence across a complete Dia restart remain unverified. The production API boundary was tested with mocks; browser QA used the isolated preview adapter. This does not substitute for the final Dia smoke test described in README.
+The existing Active Chats installation was confirmed in Dia's extension details to load `~/dev/active-chats-tracker/dist`. Reload returned “Reloaded,” and Extension options opened the updated tracker successfully. All **22 existing active chats**, across three categories, remained present. The real tracker showed calendar-correct Yesterday labels, star controls, chevrons, and five rows plus Show more for its largest category.
+
+The Mac locked before follow-up native interaction checks. No real chat was starred, moved, archived or replaced during testing. Feature interactions above used the isolated preview; the production API boundary was covered by automated tests. Actual capture/reopening and persistence across a complete Dia restart remain unverified in this run.
