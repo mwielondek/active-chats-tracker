@@ -109,8 +109,8 @@ option { background: var(--surface); color: var(--text); }
 .restore-button { width: 20px; height: 26px; }
 .restore-button .icon { width: 15px; height: 15px; }
 .category-empty { margin: 0; padding: 20px 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--quiet); font-size: 12px; }
-.show-more { padding: 11px 8px; border-radius: 4px; color: var(--muted); font-size: 11px; }
-.show-more:hover { color: var(--text); background: var(--hover); }
+.show-more { padding: 11px 8px; color: var(--muted); font-size: 11px; text-underline-offset: 3px; }
+.show-more:hover, .show-more:focus-visible { color: var(--text); text-decoration: underline; }
 .page-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 46px; font-size: 10px; color: var(--muted); }
 .empty-state { text-align: center; padding: 56px 20px 80px; color: var(--muted); }
 .empty-state > .icon { width: 26px; height: 26px; margin-bottom: 13px; color: var(--quiet); }

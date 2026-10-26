@@ -1,5 +1,10 @@
 # Verification
 
+## 2026-10-26: link-style expansion controls
+
+- Show more/less underline on hover and keyboard focus, with a transparent background. They remain keyboard-operable buttons with the existing expanded-state attributes.
+- All 28 tests passed; the preview build passed. Browser assertions verified transparent backgrounds and underlines on hover/focus for Show more and Show less, including keyboard expansion.
+
 ## 2026-10-26: always-visible stars
 
 - Empty and filled stars now remain visible on desktop without hover or keyboard focus. Their positions are unchanged pending the user's layout choice.
