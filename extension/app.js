@@ -87,6 +87,7 @@ function categorySection(category, items, index) {
   const views = categoryViews[archived ? 'archived' : 'active'];
   if (!views.has(category.id)) views.set(category.id, { collapsed: false, expanded: false });
   const view = views.get(category.id);
+  const visibleLimit = archived ? VISIBLE_CHAT_LIMIT : Math.max(VISIBLE_CHAT_LIMIT, items.filter(chat => chat.starred).length);
   const contentId = `category-content-${category.id}`;
   const rowsId = `category-rows-${category.id}`;
   const toggle = el('button', {
@@ -100,9 +101,9 @@ function categorySection(category, items, index) {
     'data-focus-key': `edit-${category.id}`, onClick: () => openCategory(category.id),
   }, icon('pencil'));
   const content = el('div', { id: contentId, hidden: view.collapsed },
-    items.length ? el('ul', { className: 'chat-rows', id: rowsId }, ...(view.expanded ? items : items.slice(0, VISIBLE_CHAT_LIMIT)).map(row))
+    items.length ? el('ul', { className: 'chat-rows', id: rowsId }, ...(view.expanded ? items : items.slice(0, visibleLimit)).map(row))
       : el('p', { className: 'category-empty' }, 'A little space for a conversation.'));
-  if (items.length > VISIBLE_CHAT_LIMIT) content.append(el('button', {
+  if (items.length > visibleLimit) content.append(el('button', {
     className: 'show-more', type: 'button', 'aria-expanded': String(view.expanded), 'aria-controls': rowsId,
     'aria-label': `${view.expanded ? 'Show less' : 'Show more'} in ${category.name}`, 'data-focus-key': `more-${category.id}`,
     onClick: () => { view.expanded = !view.expanded; render(); },

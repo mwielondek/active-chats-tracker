@@ -1,5 +1,10 @@
 # Verification
 
+## 2026-10-26: keep all Active stars above Show more
+
+- The compact Active limit is the greater of five and the category's starred count. Show less retains every star; expansion controls disappear when all chats already fit. Archive still uses five.
+- All 28 tests and the build passed. Browser assertions covered zero/two/five/six/nine stars, Show more/less, all-star categories without redundant controls, Archive with seven starred records, category collapse, and live star changes with focus fallback.
+
 ## 2026-10-26: link-style expansion controls
 
 - Show more/less underline on hover and keyboard focus, with a transparent background. They remain keyboard-operable buttons with the existing expanded-state attributes.
