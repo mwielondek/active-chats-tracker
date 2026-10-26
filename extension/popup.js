@@ -13,13 +13,13 @@ function render() {
   const showCategories = !openedTracked || !existing;
   if (!existing?.archivedAt || existing.archivedAt !== undoArchivedAt) undoArchivedAt = null;
   $('capture-hint').textContent = showCategories ? 'Choose a category to save.' : duplicateChatMessage(existing);
-  $('capture-hint').hidden = showCategories && Boolean(existing);
+  $('capture-hint').hidden = false;
   $('popup-count').textContent = `${state.chats.filter(chat => !chat.archivedAt).length} active`;
   $('capture-categories').hidden = !showCategories;
   $('capture-categories').replaceChildren(...(!showCategories ? [] : state.categories.map((category, index) => {
     const selected = existing?.categoryId === category.id;
-    const button = el('button', { type: 'button', className: `capture-option${selected ? ' selected' : ''}`, disabled: saving || Boolean(existing),
-      onClick: () => save(category.id), 'aria-label': `${selected ? 'Saved' : 'Save'} to ${category.name}` },
+    const button = el('button', { type: 'button', className: `capture-option${selected ? ' selected' : ''}`, disabled: saving,
+      onClick: () => save(category.id), 'aria-label': `${selected ? 'Saved' : 'Save'} to ${category.name}`, 'aria-pressed': String(selected) },
     el('span', { className: `category-dot tone-${index % 4}` }), el('span', { className: 'capture-name' }, category.name), icon(selected ? 'check' : 'arrow'));
     return button;
   })));
@@ -45,14 +45,18 @@ async function finishWrite(focusIndex, duplicate = false) {
 }
 
 async function save(categoryId) {
-  if (saving || state.chats.some(chat => chat.id === current.id)) return;
+  if (saving) return;
+  const existing = state.chats.find(chat => chat.id === current.id);
+  if (existing?.categoryId === categoryId) return;
   saving = true;
   const focusIndex = state.categories.findIndex(category => category.id === categoryId);
   let duplicate = false;
   setMessage($('capture-message'), '');
   render();
   try {
-    state = await client.dispatch({ type: 'save', url: current.url, title: current.title, categoryId });
+    state = await client.dispatch(existing
+      ? { type: 'move', id: current.id, categoryId }
+      : { type: 'save', url: current.url, title: current.title, categoryId });
   } catch (error) {
     duplicate = error.code === DUPLICATE_CHAT;
     if (duplicate) {

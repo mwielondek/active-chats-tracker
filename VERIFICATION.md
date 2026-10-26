@@ -1,5 +1,11 @@
 # Verification
 
+## 2026-10-26: stable, editable add popup
+
+- The add instruction and layout remain visible after saving. Category choices stay enabled except during a write; later choices move the existing chat instead of re-saving it. Clicking the already-selected category does not write.
+- All 28 tests, the preview build, popup syntax check and diff checks passed. Sandboxed browser assertions compared the exact title, instruction, category and footer geometry before/after repeated selections; every position and size stayed unchanged. Focus followed the selected category, and the original added date/title/URL/star were preserved.
+- Captured pending writes confirmed categories were disabled only while saving. A simulated move failure kept the previous selection and allowed retry without a success banner. Screenshot: `outputs/stable-category-picker.png`.
+
 ## 2026-10-26: separate add flow and inline archive feedback
 
 - A popup opened for an untracked chat keeps its category picker after saving. Only the chosen category turns green with a checkmark; there is no success banner, duplicate hint or archive control. Choices are disabled after saving to preserve the add-once rule. Reopening the popup on that tracked chat exposes the existing-chat actions.

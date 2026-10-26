@@ -17,7 +17,7 @@ On 2026-10-26, the existing Dia installation was confirmed to load this `dist` f
 
 ## Daily use
 
-- Save a chat by opening its extension popup and clicking a category. The chosen category stays green with a checkmark; no success banner or archive action appears in that add popup. No messages or credentials are read or copied.
+- Save a chat by opening its extension popup and clicking a category. The chosen category turns green with a checkmark while the instruction and layout stay in place. You can pick another category while that add popup stays open; later selections move the same chat without resetting its added date. No success banner or archive action appears in that add popup. No messages or credentials are read or copied.
 - The tracker starts empty, with **Emotional exploration** and **Development-oriented**. Add or rename categories as needed. A category can only be deleted once both its active and archived chats have been moved elsewhere; keep at least one category.
 - Click a chat’s title to reopen it in Dia. Your normal ChatGPT account/workspace access still applies.
 - To change category, use the category selector beside the row (revealed on hover/focus on wider screens, or the small arrow on narrow screens).
