@@ -80,7 +80,7 @@ function row(chat) {
   const time = el('time', { className: `chat-age${age.stale && !archived ? ' stale' : ''}`, dateTime: chat.savedAt,
     title: `${age.description} · ${savedDate}`, 'aria-label': `${age.description}, ${savedDate}` },
     ...(age.stale && !archived ? [el('span', { className: 'age-dot', 'aria-hidden': 'true' })] : []), age.label);
-  return el('li', { className: 'chat-row' }, completion, star, link, el('div', { className: 'row-meta' }, categorySelect, time));
+  return el('li', { className: 'chat-row' }, completion, link, el('div', { className: 'row-meta' }, categorySelect, time), star);
 }
 
 function categorySection(category, items, index) {
