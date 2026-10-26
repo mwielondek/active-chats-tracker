@@ -1,5 +1,13 @@
 # Verification
 
+## 2026-10-26: compact rose archive confirmation with separate Undo
+
+- Archive stays 154px wide before and after success. Its archive-box icon becomes a checkmark, its label becomes Archived, and its rose fill/border deepen. The completed button is non-actionable at full opacity; a separate quiet Undo text button occupies a reserved slot beside it.
+- Own archive/undo actions preserve the hint and surrounding layout. Undo restores the initial archive button and keyboard focus. Already-archived chats retain their prior reopening behavior with no session action controls.
+- All 28 tests, the build, popup syntax check and diff checks passed. Isolated browser assertions verified identical title/hint/button/Undo/footer geometry, metadata preservation including a starred chat, keyboard focus, pending control disabling, archive/Undo failures and retries, and archived reopening. The final add flow was rechecked against the new archive container for stable geometry and category focus.
+- Light/dark 360px popup views were inspected with no horizontal overflow. Confirmed-state text contrast measured 4.65:1 in light mode and 5.44:1 in dark mode. Screenshots: `outputs/archive-compact-before.png`, `outputs/archive-compact-confirmed.png`, and `outputs/archive-compact-dark.png`.
+- All browser work used the isolated local preview and fictional data. The actual browser/profile was not accessed or reloaded; preview fixtures and overrides were restored after QA.
+
 ## 2026-10-26: stable, editable add popup
 
 - The add instruction and layout remain visible after saving. Category choices stay enabled except during a write; later choices move the existing chat instead of re-saving it. Clicking the already-selected category does not write.

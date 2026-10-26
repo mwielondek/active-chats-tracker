@@ -13,10 +13,12 @@
   --amber: #996318;
   --amber-soft: #f7edd8;
   --error: #a23737;
-  --archive-text: #985757;
+  --archive-text: #8e4f4f;
   --archive-bg: #f7eded;
   --archive-border: #e9d0d0;
   --archive-hover: #f1e0e0;
+  --archive-confirmed-bg: #efdada;
+  --archive-confirmed-border: #d8b3b3;
   --shadow: 0 12px 36px #17231712;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
@@ -28,6 +30,7 @@
     --quiet: #8c9386; --line: #343a32; --hover: #292e27; --accent: #c0cdb1;
     --accent-soft: #303c2a; --amber: #e0ba73; --amber-soft: #3b3120; --error: #f1a5a5;
     --archive-text: #dfaeae; --archive-bg: #382b2b; --archive-border: #634747; --archive-hover: #493333;
+    --archive-confirmed-bg: #503939; --archive-confirmed-border: #855959;
     --shadow: 0 12px 36px #0004;
   }
 }
@@ -159,10 +162,16 @@ dialog input { width: 100%; border: 1px solid var(--line); border-radius: 7px; p
 .capture-option.selected:disabled { opacity: 1; }
 .capture-name { flex: 1; font-size: 12px; overflow-wrap: anywhere; }
 .capture-option .icon { width: 15px; height: 15px; color: var(--muted); }
-.archive-chat { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; text-align: left; color: var(--archive-text); background: var(--archive-bg); border: 1px solid var(--archive-border); }
+.archive-actions { display: flex; align-items: center; gap: 10px; }
+.archive-chat { display: inline-flex; align-items: center; gap: 8px; width: 154px; flex: 0 0 154px; max-width: 100%; text-align: left; color: var(--archive-text); background: var(--archive-bg); border: 1px solid var(--archive-border); }
 .archive-chat:hover { background: var(--archive-hover); }
+.archive-chat.is-archived { background: var(--archive-confirmed-bg); border-color: var(--archive-confirmed-border); opacity: 1; cursor: default; }
 .archive-chat:focus-visible { outline-color: var(--archive-text); }
+.archive-icon { display: inline-flex; flex: 0 0 16px; }
 .archive-chat .icon { width: 16px; height: 16px; }
+.archive-undo { visibility: hidden; padding: 9px 4px; color: var(--muted); font-size: 12px; text-underline-offset: 3px; }
+.archive-undo.is-visible { visibility: visible; }
+.archive-undo:hover, .archive-undo:focus-visible { color: var(--text); text-decoration: underline; }
 .popup-footer { justify-content: space-between; border-top: 1px solid var(--line); margin-top: 25px; padding-top: 17px; gap: 10px; }
 .open-tracker { padding: 4px 0; font-size: 11px; font-weight: 500; }
 .open-tracker span { margin-left: 7px; color: var(--muted); }

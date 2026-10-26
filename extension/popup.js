@@ -4,15 +4,14 @@ import { el, icon, setMessage } from './ui.js';
 
 const $ = id => document.getElementById(id);
 $('brand-mark').append(icon('mark'));
-$('archive-chat').prepend(icon('archive'));
 if (!isExtension) $('popup-local').textContent = 'PREVIEW';
-let client, state, current, saving = false, undoArchivedAt = null, openedTracked = false;
+let client, state, current, saving = false, undoArchivedAt = null, openedTracked = false, archiveHint = null;
 
 function render() {
   const existing = state.chats.find(chat => chat.id === current.id);
   const showCategories = !openedTracked || !existing;
   if (!existing?.archivedAt || existing.archivedAt !== undoArchivedAt) undoArchivedAt = null;
-  $('capture-hint').textContent = showCategories ? 'Choose a category to save.' : duplicateChatMessage(existing);
+  $('capture-hint').textContent = showCategories ? 'Choose a category to save.' : archiveHint ?? duplicateChatMessage(existing);
   $('capture-hint').hidden = false;
   $('popup-count').textContent = `${state.chats.filter(chat => !chat.archivedAt).length} active`;
   $('capture-categories').hidden = !showCategories;
@@ -24,9 +23,14 @@ function render() {
     return button;
   })));
   $('capture-categories').setAttribute('aria-busy', String(saving));
-  $('archive-chat').hidden = showCategories || (Boolean(existing.archivedAt) && !undoArchivedAt);
-  $('archive-chat').disabled = saving;
-  $('archive-label').textContent = undoArchivedAt ? 'Archived. Click again to undo.' : 'Archive this chat?';
+  const archivedHere = Boolean(undoArchivedAt);
+  $('archive-actions').hidden = showCategories || (Boolean(existing?.archivedAt) && !archivedHere);
+  $('archive-chat').disabled = saving || archivedHere;
+  $('archive-chat').classList.toggle('is-archived', archivedHere);
+  $('archive-label').textContent = archivedHere ? 'Archived' : 'Archive this chat?';
+  $('archive-icon').replaceChildren(icon(archivedHere ? 'check' : 'archive'));
+  $('undo-archive').classList.toggle('is-visible', archivedHere);
+  $('undo-archive').disabled = saving || !archivedHere;
 }
 
 async function finishWrite(focusIndex, duplicate = false) {
@@ -39,8 +43,8 @@ async function finishWrite(focusIndex, duplicate = false) {
   }
   saving = false;
   render();
-  const target = [$('archive-chat'), $('capture-categories').children[focusIndex], $('open-tracker')]
-    .find(button => button && !button.hidden && !button.disabled);
+  const target = [$('undo-archive'), $('archive-chat'), $('capture-categories').children[focusIndex], $('open-tracker')]
+    .find(button => button && !button.closest('[hidden]') && !button.disabled);
   target.focus();
 }
 
@@ -71,6 +75,7 @@ async function save(categoryId) {
 
 async function changeArchive(type) {
   if (saving) return;
+  archiveHint ??= $('capture-hint').textContent;
   saving = true;
   setMessage($('capture-message'), '');
   render();
@@ -83,7 +88,8 @@ async function changeArchive(type) {
     await finishWrite();
   }
 }
-$('archive-chat').addEventListener('click', () => changeArchive(undoArchivedAt ? 'restore' : 'archive'));
+$('archive-chat').addEventListener('click', () => changeArchive('archive'));
+$('undo-archive').addEventListener('click', () => changeArchive('restore'));
 
 $('open-tracker').addEventListener('click', async () => {
   try {
