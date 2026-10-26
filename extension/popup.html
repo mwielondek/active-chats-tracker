@@ -15,11 +15,8 @@
     <h1 class="popup-title" id="chat-title">Opening this chat…</h1>
     <p id="capture-hint" class="capture-hint">Choose a category to save.</p>
     <div id="capture-categories" class="capture-categories" aria-label="Save chat to a category" aria-busy="true"></div>
-    <button id="archive-chat" type="button" class="button secondary" hidden>Archive this chat?</button>
-    <div class="capture-feedback">
-      <div id="capture-message" class="message" role="status" hidden></div>
-      <button id="undo-archive" type="button" class="undo-button" hidden>Undo</button>
-    </div>
+    <button id="archive-chat" type="button" class="button archive-chat" hidden><span id="archive-label" aria-live="polite">Archive this chat?</span></button>
+    <div id="capture-message" class="message" role="status" hidden></div>
     <footer class="popup-footer"><button type="button" id="open-tracker" class="open-tracker">Open tracker <span aria-hidden="true">↗</span></button><span id="popup-count" class="popup-count"></span></footer>
   </main>
 </body>

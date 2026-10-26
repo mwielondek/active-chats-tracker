@@ -4,28 +4,29 @@ import { el, icon, setMessage } from './ui.js';
 
 const $ = id => document.getElementById(id);
 $('brand-mark').append(icon('mark'));
+$('archive-chat').prepend(icon('archive'));
 if (!isExtension) $('popup-local').textContent = 'PREVIEW';
-let client, state, current, saving = false, undoArchivedAt = null;
+let client, state, current, saving = false, undoArchivedAt = null, openedTracked = false;
 
 function render() {
   const existing = state.chats.find(chat => chat.id === current.id);
+  const showCategories = !openedTracked || !existing;
   if (!existing?.archivedAt || existing.archivedAt !== undoArchivedAt) undoArchivedAt = null;
-  $('capture-hint').textContent = existing
-    ? duplicateChatMessage(existing)
-    : 'Choose a category to save.';
+  $('capture-hint').textContent = showCategories ? 'Choose a category to save.' : duplicateChatMessage(existing);
+  $('capture-hint').hidden = showCategories && Boolean(existing);
   $('popup-count').textContent = `${state.chats.filter(chat => !chat.archivedAt).length} active`;
-  $('capture-categories').hidden = Boolean(existing);
-  $('capture-categories').replaceChildren(...(existing ? [] : state.categories.map((category, index) => {
-    const button = el('button', { type: 'button', className: 'capture-option', disabled: saving,
-      onClick: () => save(category.id), 'aria-label': `Save to ${category.name}` },
-    el('span', { className: `category-dot tone-${index % 4}` }), el('span', { className: 'capture-name' }, category.name), icon('arrow'));
+  $('capture-categories').hidden = !showCategories;
+  $('capture-categories').replaceChildren(...(!showCategories ? [] : state.categories.map((category, index) => {
+    const selected = existing?.categoryId === category.id;
+    const button = el('button', { type: 'button', className: `capture-option${selected ? ' selected' : ''}`, disabled: saving || Boolean(existing),
+      onClick: () => save(category.id), 'aria-label': `${selected ? 'Saved' : 'Save'} to ${category.name}` },
+    el('span', { className: `category-dot tone-${index % 4}` }), el('span', { className: 'capture-name' }, category.name), icon(selected ? 'check' : 'arrow'));
     return button;
   })));
   $('capture-categories').setAttribute('aria-busy', String(saving));
-  $('archive-chat').hidden = !existing || Boolean(existing.archivedAt);
+  $('archive-chat').hidden = showCategories || (Boolean(existing.archivedAt) && !undoArchivedAt);
   $('archive-chat').disabled = saving;
-  $('undo-archive').hidden = !undoArchivedAt;
-  $('undo-archive').disabled = saving;
+  $('archive-label').textContent = undoArchivedAt ? 'Archived. Click again to undo.' : 'Archive this chat?';
 }
 
 async function finishWrite(focusIndex, duplicate = false) {
@@ -38,14 +39,13 @@ async function finishWrite(focusIndex, duplicate = false) {
   }
   saving = false;
   render();
-  const target = !$('undo-archive').hidden ? $('undo-archive')
-    : !$('archive-chat').hidden ? $('archive-chat')
-      : $('capture-categories').children[focusIndex] || $('open-tracker');
+  const target = [$('archive-chat'), $('capture-categories').children[focusIndex], $('open-tracker')]
+    .find(button => button && !button.hidden && !button.disabled);
   target.focus();
 }
 
 async function save(categoryId) {
-  if (saving) return;
+  if (saving || state.chats.some(chat => chat.id === current.id)) return;
   saving = true;
   const focusIndex = state.categories.findIndex(category => category.id === categoryId);
   let duplicate = false;
@@ -53,7 +53,6 @@ async function save(categoryId) {
   render();
   try {
     state = await client.dispatch({ type: 'save', url: current.url, title: current.title, categoryId });
-    setMessage($('capture-message'), `Saved to ${state.categories.find(category => category.id === categoryId).name}.`);
   } catch (error) {
     duplicate = error.code === DUPLICATE_CHAT;
     if (duplicate) {
@@ -74,15 +73,13 @@ async function changeArchive(type) {
   try {
     state = await client.dispatch({ type, id: current.id });
     undoArchivedAt = type === 'archive' ? state.chats.find(chat => chat.id === current.id).archivedAt : null;
-    setMessage($('capture-message'), type === 'archive' ? 'Chat archived.' : 'Chat restored.');
   } catch (error) {
     setMessage($('capture-message'), `Could not ${type === 'archive' ? 'archive' : 'restore'} chat. ${error.message}`, true);
   } finally {
     await finishWrite();
   }
 }
-$('archive-chat').addEventListener('click', () => changeArchive('archive'));
-$('undo-archive').addEventListener('click', () => changeArchive('restore'));
+$('archive-chat').addEventListener('click', () => changeArchive(undoArchivedAt ? 'restore' : 'archive'));
 
 $('open-tracker').addEventListener('click', async () => {
   try {
@@ -97,6 +94,7 @@ try {
   const [data, tab] = await Promise.all([client.read(), client.currentTab()]);
   state = data;
   current = { ...conversationFromURL(tab.url), title: cleanTitle(tab.title) };
+  openedTracked = state.chats.some(chat => chat.id === current.id);
   $('chat-title').textContent = current.title;
   render();
   client.subscribe(async () => {

@@ -1,5 +1,13 @@
 # Verification
 
+## 2026-10-26: separate add flow and inline archive feedback
+
+- A popup opened for an untracked chat keeps its category picker after saving. Only the chosen category turns green with a checkmark; there is no success banner, duplicate hint or archive control. Choices are disabled after saving to preserve the add-once rule. Reopening the popup on that tracked chat exposes the existing-chat actions.
+- The existing-chat archive button has a gentle red palette and archive-box icon in both themes. After archiving, the same button says Archived. Click again to undo. Clicking it again restores the chat and resets its label, with no separate success banner or Undo control.
+- All 28 tests, the preview build, popup syntax check and diff checks passed. Sandboxed browser assertions covered the two opening modes, selected-category checkmark/opacity, duplicate races, saved metadata preservation, keyboard archive/undo, archived reopen, write failures, retries and disabled controls. Light/dark 360px popup views had no horizontal overflow.
+- Screenshots: `outputs/add-category-checkmark.png`, `outputs/archive-button-red.png`, `outputs/archive-inline-undo.png`, and `outputs/archive-inline-dark.png`.
+- Browser QA used only a fresh local preview origin with fictional records in the Codex in-app browser. No native Dia/Chrome browser or real profile was accessed, reloaded or changed. The sandbox-only rule is now in `AGENTS.md`.
+
 ## 2026-10-26: quick archive from the popup
 
 - Saved active chats offer Archive this chat? The popup stays open with Chat archived. and Undo. Already-archived chats offer neither the archive shortcut nor session Undo when reopened. The existing archive/restore actions preserve the original metadata and star.

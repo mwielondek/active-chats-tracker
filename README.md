@@ -17,7 +17,7 @@ On 2026-10-26, the existing Dia installation was confirmed to load this `dist` f
 
 ## Daily use
 
-- Save a chat by opening its extension popup and clicking a category. No messages or credentials are read or copied.
+- Save a chat by opening its extension popup and clicking a category. The chosen category stays green with a checkmark; no success banner or archive action appears in that add popup. No messages or credentials are read or copied.
 - The tracker starts empty, with **Emotional exploration** and **Development-oriented**. Add or rename categories as needed. A category can only be deleted once both its active and archived chats have been moved elsewhere; keep at least one category.
 - Click a chat’s title to reopen it in Dia. Your normal ChatGPT account/workspace access still applies.
 - To change category, use the category selector beside the row (revealed on hover/focus on wider screens, or the small arrow on narrow screens).
@@ -25,7 +25,7 @@ On 2026-10-26, the existing Dia installation was confirmed to load this `dist` f
 - Star an Active chat using the star beside its checkbox. Both empty and filled stars are always visible. Starred chats come first within their category, with oldest-added chats first in each group. Archive keeps recently finished chats first, and restoring a chat retains its star.
 - Active categories show up to five chats, or all their starred chats if there are more than five. Stars count toward the normal limit: two stars leave room for three ordinary chats; six stars show those six. Archive keeps its five-chat limit. Use **Show more…** to reveal the rest and **Show less** to return to the normal limit, keeping every Active star visible. The controls appear only when there are extra chats and underline on hover or keyboard focus. Category counts always include every chat. Click a heading or chevron to collapse/expand a category. Active and Archive keep separate layout choices while the page stays open; reloading resets categories to open at their normal limits.
 - Age labels use the local calendar date when a chat was **first added to this tracker**: Today, Yesterday, 2d, 3d, and so on. At **five calendar days** the label turns amber. Hover for the exact local date. Labels refresh every minute while the tracker is visible.
-- A conversation can only be added once. Opening its popup again shows “This chat has already been added.” For an active chat, choose **Archive this chat?** to finish it without opening the tracker; the popup stays open with a confirmation and **Undo**. Already-archived chats show that indication without an archive shortcut. Move chats or restore older archives from the tracker. Repeat saves never change the original entry or date. Existing stored dates are preserved; dates overwritten by older versions cannot be recovered.
+- A conversation can only be added once. Reopen its popup to see “This chat has already been added.” For an active chat, the softly red archive-box button archives it without opening the tracker. The same button changes to **Archived. Click again to undo.**; click it again to restore the chat. Already-archived chats show that indication without an archive shortcut when reopened. Move chats or restore older archives from the tracker. Repeat saves never change the original entry or date. Existing stored dates are preserved; dates overwritten by older versions cannot be recovered.
 
 ## Backups and local storage
 
@@ -61,6 +61,6 @@ There are no host permissions, content scripts, message scraping, external reque
 
 ## Verification and remaining check
 
-See [VERIFICATION.md](VERIFICATION.md) for automated and browser results. The updated extension has been reloaded and the tracker opened in the real Dia profile; feature interactions, including popup archive/Undo and storage failures, were tested in the isolated preview. When convenient, restart Dia to confirm that its real profile retains the records and stars.
+See [VERIFICATION.md](VERIFICATION.md) for automated and browser results. Browser QA runs only in the isolated local preview with fictional records; the user's real Dia/Chrome profile is not used for testing. After building, reload the existing extension yourself to use the latest changes. Full browser-restart persistence remains a manual check.
 
 Official references: [Chromium activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), [local extension storage](https://developer.chrome.com/docs/extensions/reference/api/storage), and [Dia release notes](https://www.diabrowser.com/changelog).
