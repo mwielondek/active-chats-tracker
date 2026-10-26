@@ -76,13 +76,11 @@ function row(chat) {
     onChange: event => dispatch({ type: 'move', id: chat.id, categoryId: event.target.value }) },
   ...state.categories.map(category => el('option', { value: category.id, selected: category.id === chat.categoryId }, category.name)));
   const link = el('a', { className: 'chat-link', href: chat.url, target: '_blank', rel: 'noopener noreferrer', 'data-focus-key': `link-${chat.id}` },
-    el('span', { className: 'chat-title' }, chat.title));
+    el('span', { className: 'chat-title' }, chat.title), icon('arrow', 'link-arrow'));
   const time = el('time', { className: `chat-age${age.stale && !archived ? ' stale' : ''}`, dateTime: chat.savedAt,
     title: `${age.description} · ${savedDate}`, 'aria-label': `${age.description}, ${savedDate}` },
     ...(age.stale && !archived ? [el('span', { className: 'age-dot', 'aria-hidden': 'true' })] : []), age.label);
-  return el('li', { className: 'chat-row' }, completion,
-    el('div', { className: 'chat-main' }, link, star, icon('arrow', 'link-arrow')),
-    el('div', { className: 'row-meta' }, categorySelect, time));
+  return el('li', { className: 'chat-row' }, completion, link, el('div', { className: 'row-meta' }, categorySelect, time), star);
 }
 
 function categorySection(category, items, index) {
