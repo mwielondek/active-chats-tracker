@@ -1,5 +1,10 @@
 # Verification
 
+## 2026-10-26: star directly after the title
+
+- Grouped the title link and star together so the star follows the title immediately, while category/date controls remain aligned to the right. The star is a separate button outside the link.
+- Copied the updated app module and stylesheet into `dist`. Tests, builds and validation remain skipped at the user's request; manual validation is pending.
+
 ## 2026-10-26: checkbox left, star right
 
 - Moved the star to the right end of each Active row, keeping the completion checkbox on the left. Copied the updated app module into `dist` for manual checking.
