@@ -89,9 +89,8 @@ h1 { margin: 0; font-size: clamp(29px, 4.6vw, 39px); line-height: 1.16; font-wei
 .complete-chat:hover { border-color: var(--accent); background: var(--accent-soft); }
 .complete-chat:checked { background: var(--accent); border-color: var(--accent); }
 .complete-chat:disabled { cursor: wait; opacity: .5; }
-.star-button { width: 26px; height: 28px; flex: 0 0 auto; opacity: 0; }
+.star-button { width: 26px; height: 28px; flex: 0 0 auto; }
 .star-button .icon { width: 16px; height: 16px; }
-.chat-row:hover .star-button, .chat-row:focus-within .star-button, .star-button[aria-pressed="true"] { opacity: 1; }
 .star-button[aria-pressed="true"] { color: var(--accent); }
 .star-button[aria-pressed="true"] .icon { fill: currentColor; }
 .chat-link { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; text-decoration: none; padding: 5px 0; }
@@ -158,7 +157,7 @@ dialog input { width: 100%; border: 1px solid var(--line); border-radius: 7px; p
 .open-tracker { padding: 4px 0; font-size: 11px; font-weight: 500; }
 .open-tracker span { margin-left: 7px; color: var(--muted); }
 .popup-count { font-size: 10px; color: var(--quiet); }
-@media (hover: none) { .category-select, .star-button { opacity: 1; } }
+@media (hover: none) { .category-select { opacity: 1; } }
 @media (max-width: 620px) {
   .workspace { padding: 26px 20px; }
   .intro { margin: 45px 0 30px; }

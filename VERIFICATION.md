@@ -1,5 +1,14 @@
 # Verification
 
+## 2026-10-26: always-visible stars
+
+- Empty and filled stars now remain visible on desktop without hover or keyboard focus. Their positions are unchanged pending the user's layout choice.
+- All 28 tests passed; the preview command rebuilt `dist` successfully. Browser assertions verified full opacity for every empty star off-hover/off-focus, then verified both filled and empty states after starring a sample chat.
+- Screenshot: `outputs/always-visible-stars.png`. No new tests or dependencies were added for this CSS-only change.
+- Native reload was interrupted by user activity in Dia; the rebuilt files are ready for reload/refresh.
+
+## 2026-10-25: dates and list controls
+
 Date: 2026-10-25. Target: Dia on macOS, Chromium Manifest V3. Built locally; nothing published.
 
 ## Automated
