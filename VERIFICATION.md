@@ -1,5 +1,13 @@
 # Verification
 
+## 2026-10-26: quick archive from the popup
+
+- Saved active chats offer Archive this chat? The popup stays open with Chat archived. and Undo. Already-archived chats offer neither the archive shortcut nor session Undo when reopened. The existing archive/restore actions preserve the original metadata and star.
+- All 28 tests, the build, popup JavaScript syntax check and diff checks passed. Browser assertions verified new saves, archive/Undo, reopening archived chats, external restores, focus transfer, unchanged title/date/category/star, and a stale popup encountering a concurrent archived duplicate.
+- Simulated save/archive/Undo write failures showed errors without false success and allowed retry. Capturing the DOM during storage writes confirmed save/archive/Undo controls were disabled. A failed post-write refresh retained the confirmed archive result and usable Undo while reporting the refresh error.
+- Light and dark popup layouts inspected visually. The dark 390px tracker had no horizontal overflow and retained all six stars above Show more. Screenshots: `outputs/quick-archive-popup.png`, `outputs/quick-archive-undo.png`, `outputs/quick-archive-dark.png`, `outputs/all-stars-visible-desktop.png`, and `outputs/all-stars-visible-mobile.png`.
+- The existing Dia installation was confirmed to load this workspace's `dist` and reloaded successfully. Opening Extension options showed all 22 active chats and zero archived chats. Feature mutations were tested only in the isolated preview; no real records were changed. Full Dia restart persistence remains a separate check.
+
 ## 2026-10-26: keep all Active stars above Show more
 
 - The compact Active limit is the greater of five and the category's starred count. Show less retains every star; expansion controls disappear when all chats already fit. Archive still uses five.

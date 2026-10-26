@@ -153,6 +153,8 @@ dialog input { width: 100%; border: 1px solid var(--line); border-radius: 7px; p
 .capture-option:hover, .capture-option.selected { border-color: var(--accent); background: var(--accent-soft); }
 .capture-name { flex: 1; font-size: 12px; overflow-wrap: anywhere; }
 .capture-option .icon { width: 15px; height: 15px; color: var(--muted); }
+.capture-feedback { display: flex; align-items: center; gap: 10px; }
+.capture-feedback .message { flex: 1; min-width: 0; }
 .popup-footer { justify-content: space-between; border-top: 1px solid var(--line); margin-top: 25px; padding-top: 17px; gap: 10px; }
 .open-tracker { padding: 4px 0; font-size: 11px; font-weight: 500; }
 .open-tracker span { margin-left: 7px; color: var(--muted); }

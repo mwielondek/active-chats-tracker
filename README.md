@@ -13,7 +13,7 @@ The ready-to-load extension is in **`/Users/milosz/dev/active-chats-tracker/dist
 5. Open an existing conversation on `chatgpt.com`, click Active Chats, then choose a category. The chat tab stays open.
 6. Click **Open tracker** in the popup. Bookmark or pin that tracker tab in Dia if you want.
 
-On 2026-10-25, the existing Dia installation was confirmed to load this `dist` folder, reloaded, and opened successfully with all 22 existing active chats present. Full browser-restart persistence remains a separate smoke test.
+On 2026-10-26, the existing Dia installation was confirmed to load this `dist` folder, reloaded, and opened successfully with all 22 existing active chats present. Full browser-restart persistence remains a separate smoke test.
 
 ## Daily use
 
@@ -25,7 +25,7 @@ On 2026-10-25, the existing Dia installation was confirmed to load this `dist` f
 - Star an Active chat using the star beside its checkbox. Both empty and filled stars are always visible. Starred chats come first within their category, with oldest-added chats first in each group. Archive keeps recently finished chats first, and restoring a chat retains its star.
 - Active categories show up to five chats, or all their starred chats if there are more than five. Stars count toward the normal limit: two stars leave room for three ordinary chats; six stars show those six. Archive keeps its five-chat limit. Use **Show more…** to reveal the rest and **Show less** to return to the normal limit, keeping every Active star visible. The controls appear only when there are extra chats and underline on hover or keyboard focus. Category counts always include every chat. Click a heading or chevron to collapse/expand a category. Active and Archive keep separate layout choices while the page stays open; reloading resets categories to open at their normal limits.
 - Age labels use the local calendar date when a chat was **first added to this tracker**: Today, Yesterday, 2d, 3d, and so on. At **five calendar days** the label turns amber. Hover for the exact local date. Labels refresh every minute while the tracker is visible.
-- A conversation can only be added once. Opening its popup again shows “This chat has already been added.” and indicates if it is in Archived. Move or restore it from the tracker; repeat saves never change its original entry or date. Existing stored dates are preserved; dates overwritten by older versions cannot be recovered.
+- A conversation can only be added once. Opening its popup again shows “This chat has already been added.” For an active chat, choose **Archive this chat?** to finish it without opening the tracker; the popup stays open with a confirmation and **Undo**. Already-archived chats show that indication without an archive shortcut. Move chats or restore older archives from the tracker. Repeat saves never change the original entry or date. Existing stored dates are preserved; dates overwritten by older versions cannot be recovered.
 
 ## Backups and local storage
 
@@ -61,6 +61,6 @@ There are no host permissions, content scripts, message scraping, external reque
 
 ## Verification and remaining check
 
-See [VERIFICATION.md](VERIFICATION.md) for automated and browser results. The updated tracker has been opened in the real Dia profile; feature interactions were tested in the isolated preview. The Mac locked before the remaining native interaction checks. When convenient, try starring and the category controls in Dia, then restart Dia to confirm that its real profile retains the records and stars.
+See [VERIFICATION.md](VERIFICATION.md) for automated and browser results. The updated extension has been reloaded and the tracker opened in the real Dia profile; feature interactions, including popup archive/Undo and storage failures, were tested in the isolated preview. When convenient, restart Dia to confirm that its real profile retains the records and stars.
 
 Official references: [Chromium activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), [local extension storage](https://developer.chrome.com/docs/extensions/reference/api/storage), and [Dia release notes](https://www.diabrowser.com/changelog).

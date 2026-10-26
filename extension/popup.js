@@ -5,10 +5,11 @@ import { el, icon, setMessage } from './ui.js';
 const $ = id => document.getElementById(id);
 $('brand-mark').append(icon('mark'));
 if (!isExtension) $('popup-local').textContent = 'PREVIEW';
-let client, state, current, saving = false;
+let client, state, current, saving = false, undoArchivedAt = null;
 
 function render() {
   const existing = state.chats.find(chat => chat.id === current.id);
+  if (!existing?.archivedAt || existing.archivedAt !== undoArchivedAt) undoArchivedAt = null;
   $('capture-hint').textContent = existing
     ? duplicateChatMessage(existing)
     : 'Choose a category to save.';
@@ -21,31 +22,67 @@ function render() {
     return button;
   })));
   $('capture-categories').setAttribute('aria-busy', String(saving));
+  $('archive-chat').hidden = !existing || Boolean(existing.archivedAt);
+  $('archive-chat').disabled = saving;
+  $('undo-archive').hidden = !undoArchivedAt;
+  $('undo-archive').disabled = saving;
+}
+
+async function finishWrite(focusIndex, duplicate = false) {
+  try {
+    state = await client.read();
+    if (duplicate && state.chats.some(chat => chat.id === current.id)) setMessage($('capture-message'), '');
+  } catch (error) {
+    const message = $('capture-message').textContent;
+    setMessage($('capture-message'), `${message ? `${message} ` : ''}Could not refresh. ${error.message}`, true);
+  }
+  saving = false;
+  render();
+  const target = !$('undo-archive').hidden ? $('undo-archive')
+    : !$('archive-chat').hidden ? $('archive-chat')
+      : $('capture-categories').children[focusIndex] || $('open-tracker');
+  target.focus();
 }
 
 async function save(categoryId) {
   if (saving) return;
   saving = true;
   const focusIndex = state.categories.findIndex(category => category.id === categoryId);
+  let duplicate = false;
   setMessage($('capture-message'), '');
   render();
   try {
     state = await client.dispatch({ type: 'save', url: current.url, title: current.title, categoryId });
     setMessage($('capture-message'), `Saved to ${state.categories.find(category => category.id === categoryId).name}.`);
   } catch (error) {
-    if (error.code === DUPLICATE_CHAT) {
+    duplicate = error.code === DUPLICATE_CHAT;
+    if (duplicate) {
       setMessage($('capture-message'), error.message);
-      // Another popup may have saved it since this one opened.
-      try { state = await client.read(); setMessage($('capture-message'), ''); } catch { /* Keep the neutral duplicate message. */ }
     } else {
       setMessage($('capture-message'), `Not saved. ${error.message}`, true);
     }
   } finally {
-    saving = false;
-    render();
-    ($('capture-categories').children[focusIndex] || $('open-tracker')).focus();
+    await finishWrite(focusIndex, duplicate);
   }
 }
+
+async function changeArchive(type) {
+  if (saving) return;
+  saving = true;
+  setMessage($('capture-message'), '');
+  render();
+  try {
+    state = await client.dispatch({ type, id: current.id });
+    undoArchivedAt = type === 'archive' ? state.chats.find(chat => chat.id === current.id).archivedAt : null;
+    setMessage($('capture-message'), type === 'archive' ? 'Chat archived.' : 'Chat restored.');
+  } catch (error) {
+    setMessage($('capture-message'), `Could not ${type === 'archive' ? 'archive' : 'restore'} chat. ${error.message}`, true);
+  } finally {
+    await finishWrite();
+  }
+}
+$('archive-chat').addEventListener('click', () => changeArchive('archive'));
+$('undo-archive').addEventListener('click', () => changeArchive('restore'));
 
 $('open-tracker').addEventListener('click', async () => {
   try {
