@@ -1,10 +1,5 @@
 # Verification
 
-## 2026-10-26: checkbox left, star right
-
-- Moved the star to the right end of each Active row, keeping the completion checkbox on the left. Copied the updated app module into `dist` for manual checking.
-- Tests, builds and validation were skipped at the user's request. Manual validation is pending with the user.
-
 ## 2026-10-26: always-visible stars
 
 - Empty and filled stars now remain visible on desktop without hover or keyboard focus. Their positions are unchanged pending the user's layout choice.
