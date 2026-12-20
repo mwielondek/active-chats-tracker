@@ -5,7 +5,7 @@ async function request(action) {
   try {
     reply = await chrome.runtime.sendMessage({ channel: 'active-chats', ...(action ? { action } : {}) });
   } catch {
-    throw new Error('Active Chats could not connect. Reload the extension in Dia, then try again.');
+    throw new Error('Active Chats could not connect. Reload the extension in your browser, then try again.');
   }
   if (!reply?.ok) throw Object.assign(new Error(reply?.error || 'Your change could not be saved. Please try again.'), { code: reply?.code });
   return reply.state;

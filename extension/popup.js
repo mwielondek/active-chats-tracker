@@ -11,7 +11,7 @@ function render() {
   const existing = state.chats.find(chat => chat.id === current.id);
   const showCategories = !openedTracked || !existing;
   if (!existing?.archivedAt || existing.archivedAt !== undoArchivedAt) undoArchivedAt = null;
-  $('capture-hint').textContent = showCategories ? 'Choose a category to save.' : archiveHint ?? duplicateChatMessage(existing);
+  $('capture-hint').textContent = showCategories ? 'Choose a category to save the title and link on this device.' : archiveHint ?? duplicateChatMessage(existing);
   $('capture-hint').hidden = false;
   $('popup-count').textContent = `${state.chats.filter(chat => !chat.archivedAt).length} active`;
   $('capture-categories').hidden = !showCategories;

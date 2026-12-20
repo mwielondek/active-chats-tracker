@@ -136,7 +136,7 @@ function render() {
     sections.push(el('div', { className: 'empty-state' }, icon('archive'), el('h2', {}, 'Nothing finished just yet.'), el('p', {}, 'Check off a chat when you’re ready. It will be here.')));
   } else {
     if (!archived && !activeCount) sections.push(el('div', { className: 'welcome' }, el('h2', {}, 'Leave a little room.'),
-      el('p', {}, 'Open a ChatGPT conversation, click Active Chats in Dia, and choose a category.')));
+      el('p', {}, 'Open a ChatGPT conversation, click Active Chats in your toolbar, and choose a category.')));
     for (const [index, category] of state.categories.entries()) {
       const items = chats.filter(chat => chat.categoryId === category.id);
       if (archived && !items.length) continue;

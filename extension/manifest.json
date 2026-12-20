@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Active Chats",
   "version": "1.0.0",
-  "description": "Keep a quiet list of ChatGPT conversations to come back to. Stored on this device.",
+  "description": "Save ChatGPT conversations by category, star the ones to revisit, and archive finished chats. Titles and links stay on this device.",
   "permissions": ["activeTab", "storage"],
   "action": {
     "default_title": "Save this chat · Active Chats",

@@ -113,5 +113,5 @@ test('production client sends actions, propagates errors and reads only current-
   reply = { ok: false, code: 'CHAT_ALREADY_ADDED', error: 'This chat has already been added.' };
   await assert.rejects(client.dispatch(action), { code: 'CHAT_ALREADY_ADDED', message: reply.error });
   chrome.runtime.sendMessage = async () => { throw new Error('Disconnected'); };
-  await assert.rejects(client.read(), /Reload the extension in Dia/);
+  await assert.rejects(client.read(), /Reload the extension in your browser/);
 });
