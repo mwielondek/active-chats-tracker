@@ -27,11 +27,15 @@ function segmentDistance(x, y, ax, ay, bx, by) {
 }
 function iconPNG(size) {
   const data = Buffer.alloc(size * (size * 4 + 1));
+  // The Web Store square icon uses a 96px drawing inside a 128px canvas.
+  const padding = size === 128 ? 16 : size / 24;
+  const scale = 22 / (size - 2 * padding);
   const segments = [[7, 6, 17, 6], [17, 6, 17, 15], [17, 15, 10, 15], [10, 15, 7, 18], [7, 18, 7, 6], [10, 10, 14, 10]];
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let opacity = 0, ink = 0;
     for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) {
-      const px = (x + (sx + .5) / 4) * 24 / size, py = (y + (sy + .5) / 4) * 24 / size;
+      const px = 1 + (x - padding + (sx + .5) / 4) * scale;
+      const py = 1 + (y - padding + (sy + .5) / 4) * scale;
       const qx = Math.abs(px - 12) - 6, qy = Math.abs(py - 12) - 6;
       if (Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) > 5) continue;
       opacity++;
