@@ -1,25 +1,22 @@
 # Active Chats
 
-A small, local tracker for unfinished ChatGPT conversations, built for **Dia**. The save popup and tracker live in one Chromium Manifest V3 extension. No server, API key, account connection, publishing, or runtime dependencies are needed.
+Keep a short list of ChatGPT conversations to pick up later. This Manifest V3 extension for Chrome and Dia stores titles and links in your browser profile. It has no server, runtime dependencies or analytics. [Privacy policy](PRIVACY.md)
 
-## Install in Dia
+## Install from source
 
-The ready-to-load extension is in **`/Users/milosz/dev/active-chats-tracker/dist`**.
+1. Clone this repository and run `npm run build` with Node.js 22 or newer.
+2. Open `chrome://extensions/` and enable **Developer mode**.
+3. Choose **Load unpacked** and select the generated **dist** directory.
+4. Pin **Active Chats**, open a saved conversation on chatgpt.com and choose a category in the popup.
+5. Click **Open tracker** to see your list.
 
-1. In Dia, enter **`chrome://extensions/`** in the address bar. Alternatively, open Dia’s extension manager from its Extensions menu.
-2. Enable **Developer mode**. This allows your own local extension to be loaded.
-3. Click **Load unpacked** and select the **`dist`** folder above (the folder containing `manifest.json`).
-4. Pin **Active Chats** from Dia’s extensions menu for quick access.
-5. Open an existing conversation on `chatgpt.com`, click Active Chats, then choose a category. The chat tab stays open.
-6. Click **Open tracker** in the popup. Bookmark or pin that tracker tab in Dia if you want.
-
-On 2026-10-26, the existing Dia installation was confirmed to load this `dist` folder, reloaded, and opened successfully with all 22 existing active chats present. Full browser-restart persistence remains a separate smoke test.
+**Moving to a Web Store installation?** Export a backup from the unpacked extension first. Separate installations can have separate storage. Restore the backup in the new installation and verify the list before removing the old one.
 
 ## Daily use
 
 - Save a chat by opening its extension popup and clicking a category. The chosen category turns green with a checkmark while the instruction and layout stay in place. You can pick another category while that add popup stays open; later selections move the same chat without resetting its added date. No success banner or archive action appears in that add popup. No messages or credentials are read or copied.
 - The tracker starts empty, with **Emotional exploration** and **Development-oriented**. Add or rename categories as needed. A category can only be deleted once both its active and archived chats have been moved elsewhere; keep at least one category.
-- Click a chat’s title to reopen it in Dia. Your normal ChatGPT account/workspace access still applies.
+- Click a chat’s title to reopen it in your browser. Your normal ChatGPT account/workspace access still applies.
 - To change category, use the category selector beside the row (revealed on hover/focus on wider screens, or the small arrow on narrow screens).
 - Check a chat off to archive it **only inside this tracker**. Undo immediately, or open Archive and use the restore arrow later. Archiving never modifies ChatGPT.
 - Star an Active chat using the star beside its checkbox. Both empty and filled stars are always visible. Starred chats come first within their category, with oldest-added chats first in each group. Archive keeps recently finished chats first, and restoring a chat retains its star.
@@ -31,7 +28,7 @@ On 2026-10-26, the existing Dia installation was confirmed to load this `dist` f
 
 Open the **···** menu at the top right to **Export backup** or **Restore backup**. Restore validates the entire file, explains what it contains, and asks before replacing the tracker. You can export the current tracker from that confirmation dialog first.
 
-Data lives in `chrome.storage.local` in your Dia profile. It survives browser restarts and ordinary extension reloads/updates, but **uninstalling the extension or deleting the browser profile removes its data**. It does not sync to other devices. Export a backup before moving profiles, removing the extension, or moving its folder. Keep `dist` at this stable location.
+Data lives in `chrome.storage.local` in your browser profile. It survives browser restarts and ordinary extension reloads/updates, but **uninstalling the extension or deleting the browser profile removes its data**. It does not sync to other devices. Export a backup before moving profiles, removing the extension, or moving its folder. Keep `dist` at this stable location.
 
 Backup JSON contains private conversation titles and links. Store it somewhere you trust. Personal backups and QA artifacts are ignored by Git.
 
